@@ -43,7 +43,10 @@ def main():
     targets = [os.path.join(out_dir, "entry.txt")]
     if os.path.isdir("/output"):
         targets.append(os.path.join("/output", "entry.txt"))
-    targets.append(os.path.join(here, "entry.txt"))
+    # Local copy beside the script only when that directory is writable.
+    # On the grader /bot is read-only, so writing there fails the run.
+    if os.access(here, os.W_OK):
+        targets.append(os.path.join(here, "entry.txt"))
     # Write each distinct destination once (out_dir may equal here or /output).
     seen = set()
     for path in targets:
@@ -53,6 +56,10 @@ def main():
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8", newline="") as f:
             f.write(STORY)
+        try:
+            os.chmod(path, 0o644)
+        except OSError:
+            pass
 
 
 if __name__ == "__main__":
